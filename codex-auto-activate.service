@@ -1,0 +1,30 @@
+# Reference systemd USER unit. The easiest path is:
+#     python3 codex_auto_activate.py install
+# which writes this file with correct absolute paths, your node directory on
+# PATH, Restart=always, and linger enabled.
+#
+# To use this template manually, edit the ExecStart path (and PATH if `codex`
+# is not on a standard PATH), then:
+#     cp codex-auto-activate.service ~/.config/systemd/user/
+#     loginctl enable-linger "$USER"
+#     systemctl --user daemon-reload
+#     systemctl --user enable --now codex-auto-activate
+#
+# To watch a non-default Codex home (or several), add for example:
+#     Environment=AUTO_CODEX_HOMES=%h/.codex,%h/.codex-work
+
+[Unit]
+Description=Codex Auto-Activate Daemon (zero-gap P5h window activation)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 "%h/codex-auto-activate/codex_auto_activate.py"
+Restart=always
+RestartSec=30
+# Add the directory that holds the `codex` binary (often a node bin dir).
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+
+[Install]
+WantedBy=default.target
